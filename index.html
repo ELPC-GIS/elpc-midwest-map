@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ELPC: Our Impact Across the Midwest</title>
+<meta name="claude:search" content="Interactive web map of Environmental Law &amp; Policy Center projects across the Midwest. Viewers toggle grouped layers by state, zoom in to reveal detail, and click features for project popups. Leaflet map with a layer list and legend, like an ArcGIS Instant App.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="top">
+  <button id="toggle" aria-label="Show or hide layers" title="Layers">&#9776;</button>
+  <div class="titles">
+    <h1>Environmental Law &amp; Policy Center</h1>
+    <p>Our impact across the Midwest: click any feature to learn about ELPC's work there</p>
+  </div>
+</header>
+<aside id="panel">
+  <div class="panel-head">
+    <h2>Map layers</h2>
+    <p class="hint">Some layers appear only as you zoom in. Greyed-out layers are outside their zoom range.</p>
+  </div>
+  <div id="layerlist"></div>
+  <div class="panel-foot">
+    <p>Data: ELPC; U.S. EPA; USGS; U.S. Census Bureau / NCES; Iowa DNR; U.S. DOT BTS; U.S. FWS; EIA. Basemap &copy; Esri, HERE, Garmin, OpenStreetMap contributors.</p>
+  </div>
+</aside>
+<main id="map" aria-label="Map of ELPC projects"></main>
+<div id="loading" hidden>Loading…</div>
+<svg id="patterns" width="0" height="0" style="position:absolute" aria-hidden="true"><defs></defs></svg>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/polygon-clipping@0.15.7/dist/polygon-clipping.umd.min.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
