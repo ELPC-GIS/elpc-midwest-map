@@ -85,7 +85,21 @@
   const attr = 'Tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors, and the GIS user community';
   L.tileLayer(esri + 'World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', { attribution: attr, maxZoom: 18, maxNativeZoom: 16 }).addTo(map);
   L.tileLayer(esri + 'World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { pane: 'refLabels', maxZoom: 18, maxNativeZoom: 16 }).addTo(map);
-  map.fitBounds(HOME);
+  // Layers switch on and off by ArcGIS zoom level: like ArcGIS Online, a layer shows when its scale range covers
+  // the nearest whole level. Checking the exact (fractional) zoom left a blank band between the statewide layer
+  // and the next layers, and showed the Illinois data-center layer together with the closer-in layers.
+  const lod = z => Math.round(z);
+  function fitZoom(cfg, z) {   // nearest zoom at which this layer is on
+    if (cfg.minZoom != null) z = Math.max(z, Math.ceil(cfg.minZoom - EPS));
+    if (cfg.maxZoom != null) z = Math.min(z, Math.floor(cfg.maxZoom + EPS));
+    return z;
+  }
+  const HOME_MAXZ = 6.25;   // the statewide layer's last level (6); 6.5 and up counts as level 7
+  function homeView() {
+    const b = L.latLngBounds(HOME), z = Math.min(map.getBoundsZoom(b, false, L.point(20, 20)), HOME_MAXZ);
+    return { center: b.getCenter(), z };
+  }
+  { const h = homeView(); map.setView(h.center, h.z, { animate: false }); }
   // The address bar follows the view (#map=zoom/lat/lng), so a link copied from it opens the same place.
   (function () {
     const m = /^#map=([\d.]+)\/(-?[\d.]+)\/(-?[\d.]+)$/.exec(location.hash);
@@ -108,7 +122,7 @@
       b.href = '#'; b.title = 'Show the whole region'; b.setAttribute('role', 'button'); b.setAttribute('aria-label', 'Show the whole region');
       b.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3z" fill="currentColor"/></svg>';
       L.DomEvent.disableClickPropagation(b);
-      L.DomEvent.on(b, 'click', e => { L.DomEvent.preventDefault(e); map.closePopup(); map.flyToBounds(HOME, { duration: 0.8 }); });
+      L.DomEvent.on(b, 'click', e => { L.DomEvent.preventDefault(e); map.closePopup(); const h = homeView(); map.flyTo(h.center, h.z, { duration: 0.8 }); });
       return b;
     }
   });
@@ -628,8 +642,7 @@
       const b = L.latLngBounds([e[1], e[0]], [e[3], e[2]]);
       z = map.getBoundsZoom(b, false, L.point(40, 40)); center = b.getCenter();
     }
-    if (cfg.minZoom != null) z = Math.max(z, cfg.minZoom + 0.25);
-    if (cfg.maxZoom != null) z = Math.min(z, cfg.maxZoom - 0.25);
+    z = fitZoom(cfg, z);
     z = Math.min(z, 13);
     if (window.innerWidth < 700) document.body.classList.add('panel-closed');
     map.closePopup();
@@ -662,9 +675,22 @@
     }
   }
 
+  // ---------- state names ----------
+  // The basemap has no state names at the regional view, so the ELPC states are labelled here
+  // (at the label points stored in the ELPC States data) while the statewide layer shows (level 6 and out); from level 7 the basemap has its own.
+  const STATE_NAMES = [['Illinois', 39.74809, -89.51209], ['Indiana', 39.77086, -86.44447], ['Iowa', 41.93671, -93.39175],
+    ['Michigan', 43.73889, -84.62733], ['Ohio', 40.19369, -82.66574], ['Wisconsin', 44.72082, -90.09994]];
+  const stateNames = L.layerGroup(STATE_NAMES.map(([n, lat, lng]) => L.marker([lat, lng], { pane: 'ourLabels', interactive: false, keyboard: false,
+    icon: L.divIcon({ className: 'state-name', html: `<span>${n}</span>`, iconSize: null, iconAnchor: [0, 0] }) })));
+  function syncStateNames(level) {
+    const want = level <= 6;
+    if (want && !map.hasLayer(stateNames)) stateNames.addTo(map); else if (!want && map.hasLayer(stateNames)) map.removeLayer(stateNames);
+  }
+
   // ---------- visibility ----------
   function update() {
-    const z = map.getZoom();
+    const z = lod(map.getZoom());
+    syncStateNames(z);
     for (const st of Object.values(state)) {
       const cfg = st.cfg, ok = inRange(cfg.minZoom, cfg.maxZoom, z);
       if (st.row) {
@@ -927,8 +953,7 @@
       for (const r of row[7]) for (let i = 0; i < r.length; i += 2) { a = Math.min(a, r[i]); c = Math.max(c, r[i]); b = Math.min(b, r[i + 1]); d = Math.max(d, r[i + 1]); }
       z = map.getBoundsZoom(L.latLngBounds([b, a], [d, c]), false, L.point(60, 60));
     }
-    if (cfg.minZoom != null) z = Math.max(z, cfg.minZoom + 0.25);
-    if (cfg.maxZoom != null) z = Math.min(z, cfg.maxZoom - 0.25);
+    z = fitZoom(cfg, z);
     z = Math.min(z, 15);
     if (window.innerWidth < 700) document.body.classList.add('panel-closed');
     if (!card.hidden) card.classList.add('min');   // fold the list away so the popup can be read; its title brings it back

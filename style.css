@@ -158,3 +158,10 @@ body.panel-closed #map { left: 0; }
   #nearby { top: auto; bottom: 0; left: 0; right: 0; width: auto; max-height: 48vh; border-radius: 14px 14px 0 0; padding-bottom: env(safe-area-inset-bottom); }
   .lyr .goto { opacity: 1; }
 }
+
+/* State names (the basemap has none at the regional view) */
+.state-name { background: none; border: 0; }
+.state-name span { display: block; transform: translate(-50%, -50%); white-space: nowrap; font: 700 13px/1 Arial, sans-serif;
+  letter-spacing: .12em; text-transform: uppercase; color: #2f3b35;
+  text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 2px #fff, 0 0 1px #fff; }
+@media (max-width: 700px) { .state-name span { font-size: 10px; letter-spacing: .04em; } }

@@ -2,12 +2,12 @@ window.ELPC_CONFIG = {
  "title": "ELPC: Our Impact Across the Midwest",
  "initialBounds": [
   [
-   41.54112193484356,
-   -91.8051507760086
+   36.987,
+   -96.641
   ],
   [
-   45.104210853221325,
-   -82.50522401819858
+   48.174,
+   -80.52
   ]
  ],
  "layers": [
